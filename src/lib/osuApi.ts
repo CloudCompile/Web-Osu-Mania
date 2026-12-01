@@ -1,4 +1,4 @@
-import { BASE_API_URL } from "@/osuMania/constants";
+import { BASE_API_URL, CATALOG_API_URL } from "@/osuMania/constants";
 import type { GetBeatmapsResponse } from "@/routes/api/getBeatmaps";
 import queryString from "query-string";
 import type { Category } from "./searchParams/categoryParam";
@@ -13,6 +13,9 @@ import {
   DEFAULT_SORT_DIRECTION,
 } from "./searchParams/sortParam";
 import type { Stars } from "./searchParams/starsParam";
+
+// Maximum number of sets a mirror returns per search request
+const MIRROR_PAGE_SIZE = 100;
 
 const RULESETS = ["fruits", "mania", "osu", "taiko"] as const;
 export type Ruleset = (typeof RULESETS)[number];
@@ -133,6 +136,52 @@ export async function getBeatmapSets({
     .filter(Boolean)
     .join(" ");
 
+  // Static builds have no API routes (and no way to keep the osu! OAuth secret),
+  // so they query a CORS-enabled mirror directly. It understands the search
+  // query, including the stars/key filters, and offset paging - but not the
+  // sort, status, genre or language parameters the API route forwards.
+  if (CATALOG_API_URL) {
+    const offset = Number(cursorString) || 0;
+
+    const mirrorUrl = queryString.stringifyUrl({
+      url: `${CATALOG_API_URL}/search`,
+      query: {
+        m: 3, // 3 = mania mode
+        q: q || undefined,
+        nsfw,
+        limit: MIRROR_PAGE_SIZE,
+        offset,
+      },
+    });
+
+    const mirrorRes = await fetch(mirrorUrl);
+
+    if (!mirrorRes.ok) {
+      let errorMessage = `Code ${mirrorRes.status}`;
+
+      try {
+        errorMessage += `: ${await mirrorRes.text()}`;
+      } catch (error) {}
+
+      throw new Error(errorMessage);
+    }
+
+    const beatmapsets: BeatmapSet[] = await mirrorRes.json();
+
+    return {
+      beatmapsets,
+      search: { sort: `${sortCriteria}_${sortDirection}` },
+      recommended_difficulty: null,
+      error: null,
+      total: beatmapsets.length,
+      cursor: null,
+      cursor_string:
+        beatmapsets.length === MIRROR_PAGE_SIZE
+          ? String(offset + beatmapsets.length)
+          : "",
+    } satisfies GetBeatmapsResponse;
+  }
+
   const url = queryString.stringifyUrl({
     url: `${BASE_API_URL}/api/getBeatmaps`,
     query: {
@@ -169,10 +218,12 @@ export async function getBeatmapSets({
 }
 
 export async function getBeatmapSet(beatmapSetId: number) {
-  const url = queryString.stringifyUrl({
-    url: `${BASE_API_URL}/api/getBeatmap`,
-    query: { beatmapSetId },
-  });
+  const url = CATALOG_API_URL
+    ? `${CATALOG_API_URL}/s/${beatmapSetId}`
+    : queryString.stringifyUrl({
+        url: `${BASE_API_URL}/api/getBeatmap`,
+        query: { beatmapSetId },
+      });
 
   const beatmapSetRes = await fetch(url);
 

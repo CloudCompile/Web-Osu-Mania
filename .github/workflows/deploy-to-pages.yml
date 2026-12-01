@@ -27,6 +27,8 @@ jobs:
       VITE_BASE_API_URL: "https://webosumania.com"
       VITE_BASE_ASSETS_URL: "/Web-Osu-Mania"
       VITE_PRERENDER: "true"
+      # No API routes on Pages, so browse a CORS-enabled catalog mirror instead
+      VITE_CATALOG_API_URL: "https://catboy.best/api/v2"
     steps:
       - name: Checkout
         uses: actions/checkout@v7

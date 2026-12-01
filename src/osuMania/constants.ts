@@ -3,6 +3,9 @@ import type { Judgement } from "@/types";
 
 export const BASE_API_URL = import.meta.env.VITE_BASE_API_URL ?? "";
 export const BASE_ASSETS_URL = import.meta.env.VITE_BASE_ASSETS_URL ?? "";
+// CORS-enabled beatmap catalog mirror. Set for static hosting, where the
+// Cloudflare API routes (and the osu! OAuth secret they use) are unavailable.
+export const CATALOG_API_URL = import.meta.env.VITE_CATALOG_API_URL ?? "";
 
 export const JUDGEMENTS = [320, 300, 200, 100, 50, 0] as const;
 
