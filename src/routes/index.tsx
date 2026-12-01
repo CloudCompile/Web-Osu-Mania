@@ -3,6 +3,7 @@ import { GameOverlay } from "@/components/game/gameOverlay";
 import Main from "@/components/main";
 import UploadDialog from "@/components/settings/beatmapManagement/uploadDialog";
 import SidebarContent from "@/components/sidebar";
+import GlobalDropZone from "@/components/upload/globalDropZone";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -49,6 +50,7 @@ function Home() {
       </div>
 
       <UploadDialog />
+      <GlobalDropZone />
       <GameOverlay />
     </div>
   );

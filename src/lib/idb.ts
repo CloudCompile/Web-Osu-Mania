@@ -9,7 +9,11 @@ export type IdbFile = {
 };
 
 export type StoreName =
-  "beatmapFiles" | "replayFiles" | "userData" | "customSounds";
+  | "beatmapFiles"
+  | "replayFiles"
+  | "userData"
+  | "customSounds"
+  | "localBeatmapSets";
 
 interface MyDB extends DBSchema {
   beatmapFiles: {
@@ -34,6 +38,14 @@ interface MyDB extends DBSchema {
     key: string;
     value: IdbFile;
   };
+  localBeatmapSets: {
+    key: string;
+    value: {
+      file: Blob;
+      cover?: Blob;
+      dateAdded: number;
+    };
+  };
 }
 
 class Idb {
@@ -48,7 +60,7 @@ class Idb {
   }
 
   public init() {
-    this.db = openDB<MyDB>("webOsuMania", 4, {
+    this.db = openDB<MyDB>("webOsuMania", 5, {
       upgrade(db, oldVersion, newVersion, transaction) {
         if (oldVersion < 1) {
           const beatmapStore = db.createObjectStore("beatmapFiles");
@@ -84,6 +96,10 @@ class Idb {
 
         if (oldVersion < 4) {
           db.createObjectStore("customSounds");
+        }
+
+        if (oldVersion < 5) {
+          db.createObjectStore("localBeatmapSets");
         }
       },
     });
@@ -231,6 +247,34 @@ class Idb {
   public async clearCustomSounds() {
     const db = await this.db;
     await db.clear("customSounds");
+  }
+
+  public async saveLocalBeatmapSet(
+    key: string,
+    file: Blob,
+    cover?: Blob,
+  ): Promise<void> {
+    const db = await this.db;
+    await db.put(
+      "localBeatmapSets",
+      { file, cover, dateAdded: Date.now() },
+      key,
+    );
+  }
+
+  public async getLocalBeatmapSet(key: string) {
+    const db = await this.db;
+    return db.get("localBeatmapSets", key);
+  }
+
+  public async deleteLocalBeatmapSet(key: string): Promise<void> {
+    const db = await this.db;
+    await db.delete("localBeatmapSets", key);
+  }
+
+  public async clearLocalBeatmapSets(): Promise<void> {
+    const db = await this.db;
+    await db.clear("localBeatmapSets");
   }
 }
 

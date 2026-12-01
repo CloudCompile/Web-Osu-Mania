@@ -5,8 +5,6 @@ import { SearchIcon } from "lucide-react";
 import type { ChangeEvent } from "react";
 import { useState } from "react";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 
 const SearchFilter = ({
   initialQuery,
@@ -18,7 +16,7 @@ const SearchFilter = ({
   const navigate = useNavigate({ from: Route.fullPath });
   const [query, setQuery] = useState(initialQuery);
 
-  const search = (e?: ChangeEvent) => {
+  const submit = (e?: ChangeEvent) => {
     e?.preventDefault();
 
     navigate({
@@ -49,25 +47,31 @@ const SearchFilter = ({
   };
 
   return (
-    <form onSubmit={search} className={cn(className)}>
-      <Label htmlFor="search" className="text-muted-foreground text-base">
+    <form onSubmit={submit} className={cn(className)}>
+      <span className="text-muted-foreground text-xs font-semibold tracking-[0.12em] uppercase">
         Search
-      </Label>
+      </span>
+
       <div className="mt-2 flex items-center gap-2">
-        <Input
-          id="search"
-          type="text"
-          placeholder="Type in keywords..."
-          value={query}
-          onChange={({ target }) => setQuery(target.value)}
-        />
+        <div className="relative grow">
+          <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+          <input
+            id="search"
+            type="text"
+            aria-label="Search beatmaps"
+            placeholder="Song, artist, mapper..."
+            value={query}
+            onChange={({ target }) => setQuery(target.value)}
+            className="bg-background/60 focus-visible:border-primary/60 focus-visible:ring-primary/20 h-10 w-full rounded-xl border border-white/10 pr-3 pl-9 text-sm transition outline-none focus-visible:ring-2"
+          />
+        </div>
+
         <Button
-          type="button"
+          type="submit"
           size={"icon"}
-          className="shrink-0"
-          onClick={() => search()}
+          className="h-10 w-10 shrink-0 rounded-xl"
         >
-          <SearchIcon />
+          <SearchIcon className="size-4" />
         </Button>
       </div>
     </form>

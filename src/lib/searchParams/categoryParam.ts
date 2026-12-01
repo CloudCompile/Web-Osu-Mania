@@ -11,7 +11,7 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 export const DEFAULT_CATEGORY: Category = "Has Leaderboard";
 
-export const CUSTOM_CATEGORIES = ["Stored"];
+export const CUSTOM_CATEGORIES = ["Stored", "Local"];
 export type CustomCategory = (typeof CUSTOM_CATEGORIES)[number];
 
 export function parseCategoryParam(

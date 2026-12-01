@@ -23,6 +23,11 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope;
 
+// Injected by plugins/tanstack-serwist.ts, e.g. "/" or "/Web-Osu-Mania/"
+declare const __SW_BASE__: string;
+
+const shellUrl = __SW_BASE__ + "_shell.html";
+
 const externalStrategy = new StaleWhileRevalidate({
   cacheName: "external",
 });
@@ -62,7 +67,7 @@ const serwist = new Serwist({
     entries: [
       {
         matcher: ({ request }) => request.destination === "document",
-        url: "/_shell.html",
+        url: shellUrl,
       },
     ],
   },

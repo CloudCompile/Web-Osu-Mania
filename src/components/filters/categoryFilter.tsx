@@ -10,9 +10,16 @@ import {
 } from "@/lib/searchParams/sortParam";
 import { cn } from "@/lib/utils";
 import { Link, useSearch } from "@tanstack/react-router";
-import { HardDrive } from "lucide-react";
+import { HardDrive, Upload } from "lucide-react";
 import { useSettingsStore } from "../../stores/settingsStore";
-import { Button } from "../ui/button";
+
+const pillClass = (isActive: boolean) =>
+  cn(
+    "flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.72rem] font-semibold transition-colors",
+    isActive
+      ? "border-primary/60 bg-primary/20 text-primary"
+      : "text-muted-foreground border-white/5 bg-white/[0.03] hover:border-white/15 hover:text-foreground",
+  );
 
 const CategoryFilter = ({ className }: { className?: string }) => {
   const search = useSearch({ from: "/" });
@@ -26,9 +33,11 @@ const CategoryFilter = ({ className }: { className?: string }) => {
   return (
     <>
       <div className={cn(className)}>
-        <span className="text-muted-foreground">Categories</span>
+        <span className="text-muted-foreground text-xs font-semibold tracking-[0.12em] uppercase">
+          Categories
+        </span>
 
-        <div className="flex flex-wrap gap-x-2">
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {CATEGORIES.map((category) => {
             const newSearch = {
               ...search,
@@ -40,45 +49,50 @@ const CategoryFilter = ({ className }: { className?: string }) => {
             };
 
             return (
-              <Button
+              <Link
                 key={category}
-                asChild
-                variant={"link"}
-                className={cn(
-                  "h-8 p-0",
-                  categoryParam === category && "text-white",
-                )}
+                to="/"
+                search={newSearch}
+                preloadDelay={0}
+                className={pillClass(categoryParam === category)}
               >
-                <Link to="/" search={newSearch} preloadDelay={0}>
-                  {category}
-                </Link>
-              </Button>
+                {category}
+              </Link>
             );
           })}
+
+          <Link
+            to="/"
+            search={{
+              ...search,
+              category: "Local",
+              sortCriteria: undefined,
+              sortDirection: undefined,
+              collection: undefined,
+            }}
+            preloadDelay={0}
+            className={pillClass(categoryParam === "Local")}
+          >
+            <Upload className="size-3" />
+            Local
+          </Link>
+
           {storeDownloadedBeatmaps && (
-            <Button
-              asChild
-              variant={"link"}
-              className={cn(
-                "h-8 gap-1 p-0",
-                categoryParam === "Stored" && "text-white",
-              )}
+            <Link
+              to="/"
+              search={{
+                ...search,
+                category: "Stored",
+                sortCriteria: "Date Saved",
+                sortDirection: "desc",
+                collection: undefined,
+              }}
+              preloadDelay={0}
+              className={pillClass(categoryParam === "Stored")}
             >
-              <Link
-                to="/"
-                search={{
-                  ...search,
-                  category: "Stored",
-                  sortCriteria: "Date Saved",
-                  sortDirection: "desc",
-                  collection: undefined,
-                }}
-                preloadDelay={0}
-              >
-                <HardDrive className="size-5" />
-                <span>Stored</span>
-              </Link>
-            </Button>
+              <HardDrive className="size-3" />
+              Stored
+            </Link>
           )}
         </div>
       </div>

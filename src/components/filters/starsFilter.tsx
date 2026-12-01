@@ -30,7 +30,15 @@ const DifficultyFilter = ({ className }: { className?: string }) => {
   return (
     <>
       <div className={cn(className)}>
-        <span className="text-muted-foreground">Difficulty</span>
+        <div className="flex items-baseline justify-between">
+          <span className="text-muted-foreground text-xs font-semibold tracking-[0.12em] uppercase">
+            Difficulty
+          </span>
+          <span className="text-primary text-xs font-bold tabular-nums">
+            {min === null ? "0" : min.toFixed(1)}★ –{" "}
+            {max === null ? "∞" : `${max.toFixed(1)}★`}
+          </span>
+        </div>
 
         <StarsSlider
           key={`${min}-${max}`}

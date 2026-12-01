@@ -10,19 +10,19 @@ import {
 const getStatusClass = (status: Status) => {
   switch (status) {
     case "ranked":
-      return "bg-[#b3ff66] text-[#394246]"; // Green
+      return "bg-[#b3ff66]/95 text-[#20301a]"; // Green
     case "qualified":
-      return "bg-[#66ccff] text-[#394246]"; // Blue
+      return "bg-[#66ccff]/95 text-[#102630]"; // Blue
     case "loved":
-      return "bg-[#ff66ab] text-[#394246]"; // Pink
+      return "bg-[#ff66ab]/95 text-[#31101f]"; // Pink
     case "pending":
-      return "bg-[#ffd966] text-[#394246]"; // Yellow
+      return "bg-[#ffd966]/95 text-[#312510]"; // Yellow
     case "wip":
-      return "bg-[#ff9966] text-[#394246]"; // Orange
+      return "bg-[#ff9966]/95 text-[#331a0e]"; // Orange
     case "graveyard":
-      return "bg-black text-[#5c6970]"; // Gray
+      return "bg-black/80 text-[#9aa7ad]"; // Gray
     case "local":
-      return "bg-[#8ad4ff] text-[#1f2a33]"; // Cyan
+      return "bg-[#8ad4ff]/95 text-[#0f2530]"; // Cyan
   }
 };
 
@@ -55,98 +55,118 @@ const BeatmapSetCover = ({
     ? beatmapSet.title_unicode
     : beatmapSet.title;
 
+  const duration = secondsToMMSS(
+    Math.max(...beatmapSet.beatmaps.map((beatmap) => beatmap.total_length)),
+  );
+
+  const bpm = beatmapSet.beatmaps[0].bpm;
+
   return (
     <>
       {/* Background cover */}
-      <span
-        className={cn(
-          "bg-card absolute inset-0 -z-10 transition duration-300 group-hover:brightness-[0.5]",
-          !hideBeatmapSetCovers && "brightness-[0.3]",
-        )}
-      >
+      <span className="bg-card absolute inset-0 -z-10 overflow-hidden">
         {!hideBeatmapSetCovers && (
           <img
             src={coverUrl}
-            alt="Beatmap Set Cover"
-            // fill
-            className="h-full w-full object-cover"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.05]"
             sizes="720px"
             onError={(e) => {
               e.currentTarget.style.display = "none";
             }}
           />
         )}
+
+        {/* Readability scrim */}
+        <span className="scrim absolute inset-0" />
+
+        {/* Subtle top sheen */}
+        <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
       </span>
 
       {/* Details */}
-      <div className="mt-auto">
-        <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-1">
-            {beatmapSet.status && (
-              <div
-                className={cn(
-                  "w-fit rounded-full px-1.5 text-xs font-bold",
-                  getStatusClass(beatmapSet.status),
-                )}
-              >
-                {beatmapSet.status.toUpperCase()}
-              </div>
-            )}
+      <div className="mt-auto min-w-0">
+        <div className="flex flex-wrap items-center gap-1">
+          {beatmapSet.status && (
+            <span
+              className={cn(
+                "rounded-md px-1.5 py-0.5 text-[0.6rem] leading-none font-extrabold tracking-wide uppercase backdrop-blur-sm",
+                getStatusClass(beatmapSet.status),
+              )}
+            >
+              {beatmapSet.status}
+            </span>
+          )}
 
-            {beatmapSet.nsfw && (
-              <div
-                className="flex items-center justify-center rounded-sm bg-[#22282a] px-1 text-xs font-bold text-[#ebc247]"
-                title="Explicit"
-              >
-                E
-              </div>
-            )}
+          {beatmapSet.nsfw && (
+            <span
+              className="rounded-md bg-black/70 px-1.5 py-0.5 text-[0.6rem] leading-none font-extrabold text-[#ebc247] backdrop-blur-sm"
+              title="Explicit"
+            >
+              E
+            </span>
+          )}
 
-            {beatmapSet.track_id != null && (
-              <div
-                className="flex items-center justify-center rounded-sm bg-[#22282a] px-1 text-xs font-bold text-[#47b4eb]"
-                title="Featured Artist"
-              >
-                FA
-              </div>
-            )}
-          </div>
+          {beatmapSet.track_id != null && (
+            <span
+              className="rounded-md bg-black/70 px-1.5 py-0.5 text-[0.6rem] leading-none font-extrabold text-[#47b4eb] backdrop-blur-sm"
+              title="Featured Artist"
+            >
+              FA
+            </span>
+          )}
 
-          {/* Difficulty dots */}
-          <div className="flex gap-0.5">
-            {filteredBeatmaps.map((beatmap) => (
-              <div
+          {/* Difficulty pills */}
+          <span className="ml-0.5 flex flex-wrap items-center gap-1">
+            {filteredBeatmaps.slice(0, 4).map((beatmap) => (
+              <span
                 key={beatmap.id}
-                className="h-3 w-1.5 rounded-full bg-red-400"
+                className="rounded-md px-1.5 py-0.5 text-[0.6rem] leading-none font-extrabold tabular-nums shadow-sm"
                 style={{
                   backgroundColor: getDiffColour(beatmap.difficulty_rating),
+                  color:
+                    beatmap.difficulty_rating >= 6.5 ? "#f8fafc" : "#14181c",
                 }}
-              ></div>
+                title={`${beatmap.version} • ${beatmap.difficulty_rating.toFixed(2)}★`}
+              >
+                {beatmap.cs}K {beatmap.difficulty_rating.toFixed(1)}
+              </span>
             ))}
-          </div>
-        </div>
-        <div className="mt-0.5 w-full truncate text-xl" title={title}>
-          {title}
-        </div>
-        <div className="flex w-full items-end justify-between gap-1">
-          <span className="text-primary truncate text-sm" title={artist}>
-            by {artist}
-          </span>
-
-          <div className="flex gap-2">
-            {beatmapSet.beatmaps[0].bpm != null && (
-              <span className="text-muted-foreground flex items-center gap-0.5 text-sm">
-                <Metronome className="size-5" />
-                {Math.max(...beatmapSet.beatmaps.map((beatmap) => beatmap.bpm))}
+            {filteredBeatmaps.length > 4 && (
+              <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[0.6rem] leading-none font-bold text-white backdrop-blur-sm">
+                +{filteredBeatmaps.length - 4}
               </span>
             )}
-            <span className="text-muted-foreground flex items-center gap-0.5 text-sm">
-              <Clock className="size-5" />
-              {secondsToMMSS(
-                Math.max(
-                  ...beatmapSet.beatmaps.map((beatmap) => beatmap.total_length),
-                ),
-              )}
+          </span>
+        </div>
+
+        <div
+          className="mt-1.5 w-full truncate text-[1.05rem] leading-tight font-bold tracking-tight text-shadow-sm"
+          title={title}
+        >
+          {title}
+        </div>
+
+        <div className="flex w-full items-end justify-between gap-2">
+          <span
+            className="text-primary/90 truncate text-xs font-semibold text-shadow-sm"
+            title={artist}
+          >
+            {artist}
+          </span>
+
+          <div className="text-foreground/70 flex shrink-0 items-center gap-1.5 text-[0.7rem] font-medium">
+            {bpm != null && (
+              <span className="flex items-center gap-0.5">
+                <Metronome className="size-3.5" />
+                {Math.max(...beatmapSet.beatmaps.map((b) => b.bpm ?? 0))}
+              </span>
+            )}
+            <span className="flex items-center gap-0.5">
+              <Clock className="size-3.5" />
+              {duration}
             </span>
           </div>
         </div>

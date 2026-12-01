@@ -19,6 +19,7 @@ interface PluginOptions {
  */
 export function tanstackSerwist(opts: PluginOptions): Plugin {
   let rootDir: string;
+  let base: string;
   let isProduction: boolean;
   let hasRun = false; // Make sure it only runs once during the build process
 
@@ -26,17 +27,18 @@ export function tanstackSerwist(opts: PluginOptions): Plugin {
     name: "tanstack-serwist",
     configResolved(config) {
       rootDir = config.root;
+      base = config.base;
       isProduction = config.isProduction;
     },
     async buildStart() {
       if (!isProduction && !hasRun) {
-        await buildServiceWorker(opts, rootDir, false);
+        await buildServiceWorker(opts, rootDir, false, base);
         hasRun = true;
       }
     },
     async closeBundle() {
       if (isProduction && !hasRun) {
-        await buildServiceWorker(opts, rootDir, true);
+        await buildServiceWorker(opts, rootDir, true, base);
         hasRun = true;
       }
     },
@@ -47,6 +49,7 @@ async function buildServiceWorker(
   opts: PluginOptions,
   rootDir: string,
   production: boolean,
+  base: string,
 ) {
   const outName = "sw.js";
   const outDir = production
@@ -67,6 +70,8 @@ async function buildServiceWorker(
         "process.env.NODE_ENV": JSON.stringify(
           production ? "production" : "development",
         ),
+        // Base path the app is served from, used for the navigation fallback
+        __SW_BASE__: JSON.stringify(base),
       },
       build: {
         lib: {

@@ -1,5 +1,6 @@
 import { idb } from "@/lib/idb";
 import { createSelectors } from "@/lib/zustand";
+import { BASE_API_URL } from "@/osuMania/constants";
 import { enableMapSet } from "immer";
 import queryString from "query-string";
 import { toast } from "sonner";
@@ -93,7 +94,7 @@ const useBeatmapSetCacheStoreBase = create<BeatmapSetCacheState>()(
           });
 
           const url = queryString.stringifyUrl({
-            url: "/api/downloadBeatmap",
+            url: `${BASE_API_URL}/api/downloadBeatmap`,
             query: { destinationUrl },
           });
 

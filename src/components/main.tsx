@@ -4,6 +4,7 @@ import { useGameStore } from "@/stores/gameStore";
 import { useEffect } from "react";
 import BeatmapSetsInfiniteScroll from "./beatmapSets/beatmapSetsInfiniteScroll";
 import CollectionBeatmapSets from "./beatmapSets/collectionBeatmapSets";
+import LocalBeatmapSets from "./beatmapSets/localBeatmapSets";
 import StoredBeatmapSets from "./beatmapSets/storedBeatmapSets";
 
 const Main = () => {
@@ -32,6 +33,14 @@ const Main = () => {
     return (
       <div hidden={!!beatmapId}>
         <StoredBeatmapSets className="mt-4" />
+      </div>
+    );
+  }
+
+  if (category === "Local") {
+    return (
+      <div hidden={!!beatmapId}>
+        <LocalBeatmapSets />
       </div>
     );
   }

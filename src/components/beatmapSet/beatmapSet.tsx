@@ -12,6 +12,7 @@ import { Route } from "@/routes";
 import { useCollectionsStore } from "@/stores/collectionsStore";
 import { useStoredBeatmapSetsStore } from "@/stores/storedBeatmapSetsStore";
 import { useQueryClient } from "@tanstack/react-query";
+import { Play } from "lucide-react";
 import { useState } from "react";
 import { useSettingsStore } from "../../stores/settingsStore";
 import BeatmapList from "./beatmapList";
@@ -82,11 +83,19 @@ const BeatmapSet = ({ beatmapSet }: { beatmapSet: BeatmapSetData }) => {
   return (
     <Popover onOpenChange={handleOpenChange}>
       <div className="group relative">
-        <PopoverTrigger className="group-hover:border-primary relative flex h-37.5 w-full flex-col overflow-hidden rounded-xl border p-4 text-start transition-colors duration-300">
+        <PopoverTrigger className="card-hover group-hover:border-primary/40 relative flex h-44 w-full flex-col overflow-hidden rounded-2xl border border-white/5 p-3.5 text-start ring-1 ring-white/5 transition">
           <BeatmapSetCover
             beatmapSet={beatmapSet}
             filteredBeatmaps={filteredBeatmaps}
           />
+
+          {/* Hover play affordance */}
+          <span className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <span className="bg-primary text-primary-foreground flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold shadow-xl">
+              <Play className="size-3.5 fill-current" />
+              Play
+            </span>
+          </span>
 
           {preview && (
             <div className="absolute inset-x-0 bottom-0">
@@ -95,12 +104,12 @@ const BeatmapSet = ({ beatmapSet }: { beatmapSet: BeatmapSetData }) => {
           )}
         </PopoverTrigger>
 
-        <div className="absolute top-4 left-4 flex gap-2">
+        <div className="absolute top-3 left-3 flex gap-1.5 opacity-80 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
           <IndexedDbButton beatmapSet={beatmapSet} />
         </div>
 
         {beatmapSet.id > 0 && (
-          <div className="absolute top-4 right-4 flex gap-2">
+          <div className="absolute top-3 right-3 flex gap-1.5 opacity-80 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
             <CollectionsDropdown beatmapSet={beatmapSet} />
             <BeatmapSetPageButton beatmapSetId={beatmapSet.id} />
           </div>

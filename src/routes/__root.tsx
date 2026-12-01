@@ -19,6 +19,8 @@ import appCss from "../styles/globals.css?url";
 const title = "Web osu!mania";
 const description = "Play osu!mania beatmaps in your web browser.";
 const ogImageUrl = `https://webosumania.com/opengraph-image.png`;
+// Base path for the deployment (e.g. "/" or "/Web-Osu-Mania/")
+const base = import.meta.env.BASE_URL;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -52,15 +54,15 @@ export const Route = createRootRoute({
       {
         rel: "icon",
         type: "image/png",
-        href: "/favicon-96x96.png",
+        href: `${base}favicon-96x96.png`,
         sizes: "96x96",
       },
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "shortcut icon", href: "/favicon.ico" },
+      { rel: "icon", type: "image/svg+xml", href: `${base}favicon.svg` },
+      { rel: "shortcut icon", href: `${base}favicon.ico` },
       {
         rel: "apple-touch-icon",
         sizes: "180x180",
-        href: "/apple-touch-icon.png",
+        href: `${base}apple-touch-icon.png`,
       },
       {
         rel: "stylesheet",
@@ -68,7 +70,7 @@ export const Route = createRootRoute({
       },
       {
         rel: "manifest",
-        href: "/site.webmanifest",
+        href: `${base}site.webmanifest`,
       },
     ],
   }),
@@ -78,7 +80,10 @@ export const Route = createRootRoute({
 function RootLayout() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      const serwist = new Serwist("/sw.js", { scope: "/", type: "module" });
+      const serwist = new Serwist(`${base}sw.js`, {
+        scope: base,
+        type: "module",
+      });
       if (serwist) {
         void serwist.register();
       }

@@ -1,6 +1,7 @@
 import { parseQueryParam } from "@/lib/searchParams/queryParam";
 import { Route } from "@/routes";
 import { Link } from "@tanstack/react-router";
+import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import CategoryFilter from "./categoryFilter";
@@ -30,13 +31,18 @@ const FiltersTab = () => {
         <LanguageFilter />
         <SortFilter />
 
-        <Button variant={"destructive"} className="mt-4 w-full" asChild>
+        <Button
+          variant={"outline"}
+          className="text-muted-foreground hover:text-foreground mt-2 w-full rounded-xl border-white/10"
+          asChild
+        >
           <Link
             to={"/"}
             onClick={() => {
               toast("Filters have been reset.");
             }}
           >
+            <RotateCcw className="size-3.5" />
             Reset Filters
           </Link>
         </Button>

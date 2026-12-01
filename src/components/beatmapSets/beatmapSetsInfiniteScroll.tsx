@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Route } from "@/routes";
 import type { GetBeatmapsResponse } from "@/routes/api/getBeatmaps";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useIntersectionObserver } from "@uidotdev/usehooks";
 import { GlobeOff, HardDrive, Loader } from "lucide-react";
 import { Fragment, useEffect } from "react";
@@ -26,22 +27,32 @@ import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 
 const OfflineCard = () => (
-  <Card className="mx-auto mt-6 max-w-xl">
-    <CardContent className="flex flex-col items-center space-y-4 pt-6 text-sm">
-      <GlobeOff className="text-muted-foreground size-6" />
-      <h2 className="text-xl font-semibold">You're offline.</h2>
+  <Card className="surface mx-auto mt-6 max-w-xl border-white/10">
+    <CardContent className="flex flex-col items-center space-y-4 p-6 text-sm">
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-amber-400/10 text-amber-300">
+        <GlobeOff className="size-6" />
+      </div>
+      <h2 className="text-xl font-bold tracking-tight">You're offline</h2>
 
-      <p className="text-muted-foreground">
-        To store beatmaps and play them offline, the IndexedDB Cache must be
-        enabled in the settings. Downloaded beatmaps can be played from the{" "}
-        <HardDrive className="inline size-5" /> Stored category or your
-        collections.
+      <p className="text-muted-foreground text-center">
+        Browsing osu! is unavailable, but everything in your local library and{" "}
+        <HardDrive className="inline size-4" /> Stored category still plays.
       </p>
 
-      <p className="text-muted-foreground text-sm">
-        Or, if you have beatmap files (.osz format), you can load them directly.
-        Click the dashed box or drag a beatmap file into it.
+      <Button asChild className="w-full rounded-xl">
+        <Link
+          to="/"
+          search={(prev) => ({ ...prev, category: "Local" })}
+          preloadDelay={0}
+        >
+          Open local library
+        </Link>
+      </Button>
+
+      <p className="text-muted-foreground text-center text-xs">
+        Add .osz files here - they are kept on this device for next time.
       </p>
+
       <BeatmapSetUpload />
     </CardContent>
   </Card>
